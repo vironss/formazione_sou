@@ -5,18 +5,23 @@ Soluzione:
 ```sh
 #! /usr/bin/env bash
 
-# svuto il file di log prima di iniziare
->out.txt
-re='^[1-9][0-9]{0,4}'	#regex per iniziare con valore >0 e avere fino ad altri 4 valori
-ip='\b(^|[[:space:]])((0|1[0-9]{2}|[1-9][0-9]?|2[0-4][0-9]|25[0-5])\.){3}(0|1[0-9]{2}|[1-9][0-9]?|2[0-4][0-9]|25[0-5])([[:space:]]|$)\b'	#regex per il controllo dell'ip
+# svuoto il file log
+>out.log
+# regex per le porte, bloccata da ^ e $ per non permettere input diversi da quelli richiesti
+re='^[1-9][0-9]{0,4}$'
+# variabile per semplificare la regex
+oct='(0|1[0-9]{2}|[1-9][0-9]?|2[0-4][0-9]|25[0-5])'
+# composizione ip tramite uso variabile
+ip="^(${oct}\.){3}${oct}$"
 
-# controllo sul numero totale dei parametri
+# controllo sui parametri
 if [[ $# != 3 ]]; then
 	echo "Errore: Inserire tre valori"
 	echo "Info parametri: ip inizio_porta fine_porta"
 	exit 1
 fi 
-# controllo regex per validare l'ip dato in input
+
+# controllo che l'ip input corrisponda alla regex
 if ! [[ $1 =~ $ip ]]; then
 	echo "Errore: Inserire un indirizzo ip valido"
 	exit 2
@@ -34,17 +39,17 @@ if ! [[ $2 -lt "65536" && $3 -lt "65536" ]]; then
 fi
 # controllo sul confronto tra le porte
 if ! [[ $2 -lt $3 || $2 -eq $3 ]]; then
-	echo "Errore: Il range delle porte deve essere del tipo x y con x<y"
+	echo "Errore: Il range delle porte deve essere del tipo x y con x<=y"
 	exit 5
 fi
 
-# ciclo for che va in sequenza a partire dal valore di $2 al valore di $3
-for i in $(seq $2 $3); do
-	ncat -vi 1ms $1 $i &>> out.txt
+# ciclro for che va in sequenza a partire dal valore di $2 al valore di $3
+for((i=$2; i<$3; i++)); do
+	ncat -vi 1ms "$1" $i &>> out.log
 done
 
 echo "Le porte aperte nel range $2-$3 sono: "
 # filtro il file usato come log per prendere solo le porte aperte
-cat out.txt | tr "." " " | awk -F ':' '$NF ~ /[0-9]+ $/ {print $NF}'
+cat out.log | tr "." " " | awk -F ':' '$NF ~ /[0-9]+ $/ {print $NF}'
 ```
 
