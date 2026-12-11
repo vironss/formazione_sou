@@ -7,8 +7,10 @@ Soluzione:
 
 # regex per le porte, bloccata da ^ e $ per non permettere input diversi da quelli richiesti
 re='^[0-9]{1,5}$'
+
 # variabile per semplificare la regex
 oct='(0|1[0-9]{2}|[1-9][0-9]?|2[0-4][0-9]|25[0-5])'
+
 # composizione ip tramite uso variabile
 ip="^(${oct}\.){3}${oct}$"
 
@@ -28,22 +30,22 @@ if ! [[ $host =~ $ip ]]; then
 	exit 2
 fi
 
-# controllo seul rispetto della regex
+# controllo se rispetto la regex
 if ! [[ $2 =~ $re && $3  =~ $re ]]; then
 	echo "Errore: Valori delle porte invalidi"
 	exit 3
 fi
 
-# variabile porta 1
-porta1=$(( 10#$2 ))
-# variabile porta 2
-porta2=$(( 10#$3 ))
+# Se la regex è rispettata, trasformo il valore in decimale
+porta1=$(( 10#$2 ))	# variabile porta 1
+porta2=$(( 10#$3 ))	# variabile porta 2
 
 # controllo sul valore mnassimo delle porte
 if ! [[ $porta1 -lt "65536" && $porta2 -lt "65536" ]]; then
 	echo "Errore: Inserire due valori compresi tra 1 e 65535"
 	exit 4
 fi
+
 # controllo sul confronto tra le porte
 if ! [[ $porta1 -le $porta2 ]]; then
 	echo "Errore: Il range delle porte deve essere del tipo x y con x<=y"
@@ -59,6 +61,7 @@ for((i=$porta1; i<=$porta2; i++)); do
 	fi
 done
 
+# controllo se almeno una porta era aperta
 if ! (( $state )); then
 	echo "Non ci sono porte aperte"
 fi
