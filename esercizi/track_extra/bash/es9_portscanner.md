@@ -5,14 +5,15 @@ Soluzione:
 ```sh
 #! /usr/bin/env bash
 
-# svuoto il file log
->out.log
 # regex per le porte, bloccata da ^ e $ per non permettere input diversi da quelli richiesti
-re='^[1-9][0-9]{0,4}$'
+re='^[0-9]{1,5}$'
 # variabile per semplificare la regex
 oct='(0|1[0-9]{2}|[1-9][0-9]?|2[0-4][0-9]|25[0-5])'
 # composizione ip tramite uso variabile
 ip="^(${oct}\.){3}${oct}$"
+
+# variabile host
+host=$1
 
 # controllo sui parametri
 if [[ $# != 3 ]]; then
@@ -22,34 +23,44 @@ if [[ $# != 3 ]]; then
 fi 
 
 # controllo che l'ip input corrisponda alla regex
-if ! [[ $1 =~ $ip ]]; then
+if ! [[ $host =~ $ip ]]; then
 	echo "Errore: Inserire un indirizzo ip valido"
 	exit 2
 fi
 
 # controllo seul rispetto della regex
-if ! [[ $2 =~ $re && $3 =~ $re ]]; then
+if ! [[ $2 =~ $re && $3  =~ $re ]]; then
 	echo "Errore: Valori delle porte invalidi"
 	exit 3
 fi
+
+# variabile porta 1
+porta1=$(( 10#$2 ))
+# variabile porta 2
+porta2=$(( 10#$3 ))
+
 # controllo sul valore mnassimo delle porte
-if ! [[ $2 -lt "65536" && $3 -lt "65536" ]]; then
+if ! [[ $porta1 -lt "65536" && $porta2 -lt "65536" ]]; then
 	echo "Errore: Inserire due valori compresi tra 1 e 65535"
 	exit 4
 fi
 # controllo sul confronto tra le porte
-if ! [[ $2 -lt $3 || $2 -eq $3 ]]; then
+if ! [[ $porta1 -le $porta2 ]]; then
 	echo "Errore: Il range delle porte deve essere del tipo x y con x<=y"
 	exit 5
 fi
 
-# ciclro for che va in sequenza a partire dal valore di $2 al valore di $3
-for((i=$2; i<$3; i++)); do
-	ncat -vi 1ms "$1" $i &>> out.log
+# ciclo for che va in sequenza a partire dal valore di $2 al valore di $3
+for((i=$porta1; i<=$porta2; i++)); do
+	ncat "$host" $i < /dev/null &>> /dev/null
+	if (( $?==0 )); then
+	       	echo "Porta $i aperta"
+		state=1
+	fi
 done
 
-echo "Le porte aperte nel range $2-$3 sono: "
-# filtro il file usato come log per prendere solo le porte aperte
-cat out.log | tr "." " " | awk -F ':' '$NF ~ /[0-9]+ $/ {print $NF}'
+if ! (( $state )); then
+	echo "Non ci sono porte aperte"
+fi
 ```
 
