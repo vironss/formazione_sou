@@ -1,0 +1,42 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/debian-13"
+
+  # definizione nodo ping
+  config.vm.define "ping" do |ping|
+	
+	ping.vm.hostname = "ping"
+	# modifico le impostazioni della vm con provider virtualbox
+	ping.vm.provider "virtualbox" do |vb|
+		# nome della vm su vbox
+		vb.name = "ping"
+		# quantità di ram, 1 GB basta
+		vb.memory = 1024
+		# quantità di core, 1 basta 
+		vb.cpus = 1
+	end
+	# inserisco il nodo in rete privata
+	ping.vm.network "private_network", ip: "192.168.60.11"
+  end
+
+  # definizione nodo pong
+  config.vm.define "pong" do |pong|
+	pong.vm.hostname = "pong"
+	# modifica impostazioni del nodo sul provider virtualbox
+	pong.vm.provider "virtualbox" do |vb|
+		# nome della vm su vbox
+		vb.name = "pong"
+		# quantità di ram
+		vb.memory = 1024
+		# quantità di core
+		vb.cpus = 1
+	end
+	# inserisco nella stessa rete privata di ping
+	pong.vm.network "private_network", ip: "192.168.60.12"
+  end
+
+  # assegno il provision con shell e come file
+  config.vm.provision "shell", path: "provision.sh"
+end
