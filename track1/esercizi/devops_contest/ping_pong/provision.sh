@@ -16,7 +16,7 @@ grep -Fqx "192.168.60.11 ping" /etc/hosts || echo "192.168.60.11 ping" | tee -a 
 grep -Fqx "192.168.60.12 pong" /etc/hosts || echo "192.168.60.12 pong" | tee -a /etc/hosts
 
 # scarico l'immagine in anticipo, così il primo avvio del container è più veloce
-docker pull ealen/echo-server
+docker pull ealen/echo-server:0.9.2
 
 echo "Provisioning finito."
 
