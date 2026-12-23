@@ -1,0 +1,27 @@
+---
+- name: "Ciao Nodi"
+  hosts: all
+  tasks:
+    - name: "Aggiunta repo docker"
+      ansible.builtin.get_url: 
+        url: https://download.docker.com/linux/rhel/docker-ce.repo
+        dest: /etc/yum.repos.d/docker-ce.repo
+    - name: "Installazione pacchetti"
+      ansible.builtin.dnf:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - python3-requests
+        state: present
+    - name: "Abilitazione docker"
+      ansible.builtin.systemd_service:
+        name: docker
+        enabled: true
+        state: started
+    - name: "Aggiunta al gruppo docker"
+      ansible.builtin.user:
+        name: vagrant
+        groups: docker
+        append: true

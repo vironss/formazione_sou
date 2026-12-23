@@ -1,0 +1,23 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/rockylinux-9"
+
+  config.vm.box_check_update = false
+
+  config.vm.network "private_network", ip: "192.168.60.11"
+
+  config.vm.hostname = "r9a"
+
+  config.vm.provider "virtualbox" do |r9a|
+	r9a.memory = 4096
+	r9a.cpus = 1
+  end
+
+  config.vm.provision "ansible" do |ansible|
+	ansible.playbook = "r9a.yml"
+	ansible.become = true
+	ansible.compatibility_mode = "2.0"
+  end
+end
