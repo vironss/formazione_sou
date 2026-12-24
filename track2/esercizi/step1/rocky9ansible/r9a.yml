@@ -3,9 +3,10 @@
   hosts: all
   tasks:
     - name: "Aggiunta repo docker"
-      ansible.builtin.get_url: 
+      ansible.builtin.get_url:
         url: https://download.docker.com/linux/rhel/docker-ce.repo
         dest: /etc/yum.repos.d/docker-ce.repo
+        mode: '644'
     - name: "Installazione pacchetti"
       ansible.builtin.dnf:
         name:
@@ -25,3 +26,4 @@
         name: vagrant
         groups: docker
         append: true
+

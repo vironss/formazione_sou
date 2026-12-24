@@ -5,7 +5,7 @@ Soluzione:
 
 ```bash
 SHELL=/bin/bash
-PATH=/sbin:/bin:/usr/sbin:/usr/bin
+PATH=/sbin:/bin:/usr/sbin:/usr/bin 		# se non scrivo il path allora non ho modo di andare a prendere il comando "crond" che andrà ad eseguire il comando
 MAILTO=root
 
 # For details see man 4 crontabs
